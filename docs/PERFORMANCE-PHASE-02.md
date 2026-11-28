@@ -1,0 +1,3 @@
+# Phase 02 — nonvisual performance pass
+
+Baseline production: 1a096023. Preview only until visual and functional QA. Four preloaded portfolio rooms previously requested a new animation frame while __live=false. Now start/stop their animation loop explicitly when entering/exiting and on document visibility changes. Preserve room preloading, SPEED, REST, easing, transitions, all HTML markup, CSS, image URLs and SEO metadata. Reduced-motion visitors do not start the room RAF loop. Includes Node VM lifecycle regression tests; run node --test tests/room-motion-lifecycle.test.mjs. Static checks verified unchanged non-script markup and JSON-LD. Actual browser, mobile and before/after metrics remain to verify.
