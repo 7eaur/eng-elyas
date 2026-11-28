@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://engelyas.com/</loc></url>
-  <url><loc>https://engelyas.com/web-developer/</loc></url>
-  <url><loc>https://engelyas.com/app-developer/</loc></url>
-  <url><loc>https://engelyas.com/ui-ux-designer/</loc></url>
-  <url><loc>https://engelyas.com/backend-engineer/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://engelyas.com/</loc>
+    <image:image><image:loc>https://engelyas.com/assets/elyas-color.webp</image:loc></image:image>
+    <image:image><image:loc>https://engelyas.com/assets/elyas-mono.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://engelyas.com/web-developer/</loc>
+    <image:image><image:loc>https://engelyas.com/assets/works/update-card-long.webp</image:loc></image:image>
+    <image:image><image:loc>https://engelyas.com/assets/himma.webp</image:loc></image:image>
+    <image:image><image:loc>https://engelyas.com/assets/works/suwarikum.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://engelyas.com/app-developer/</loc>
+    <image:image><image:loc>https://engelyas.com/assets/works/tech-zone.webp</image:loc></image:image>
+    <image:image><image:loc>https://engelyas.com/assets/works/aroma-cafe.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://engelyas.com/ui-ux-designer/</loc>
+    <image:image><image:loc>https://engelyas.com/assets/doctor.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://engelyas.com/backend-engineer/</loc>
+    <image:image><image:loc>https://engelyas.com/assets/works/mikrotik.webp</image:loc></image:image>
+    <image:image><image:loc>https://engelyas.com/assets/works/wasl-freelance.webp</image:loc></image:image>
+  </url>
 </urlset>
