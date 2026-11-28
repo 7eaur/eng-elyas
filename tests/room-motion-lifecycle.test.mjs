@@ -12,7 +12,8 @@ for (const slug of slugs) test(slug + ': room RAF sleeps when hidden and restart
  vm.runInContext(code,ctx);assert.equal(queue.size,0);
  ctx.window.__live=true;vm.runInContext('startRoomMotion();startRoomMotion()',ctx);assert.equal(queue.size,1);
  const step=t=>{const [id,fn]=queue.entries().next().value;queue.delete(id);fn(t)};
- step(1000);step(1016);assert.ok(shot.pos>0);assert.equal(queue.size,1);assert.ok(paints>0);
+ // The initial frame starts the original 1100 ms endpoint rest; advance beyond it.
+ step(1000);for(let i=1;i<=80;i++) step(1000+i*16);assert.ok(shot.pos>0);assert.equal(queue.size,1);assert.ok(paints>0);
  ctx.window.__live=false;vm.runInContext('stopRoomMotion()',ctx);assert.equal(queue.size,0);
  ctx.window.__live=true;vm.runInContext('startRoomMotion()',ctx);assert.equal(queue.size,1);
  ctx.document.hidden=true;visibility();assert.equal(queue.size,0);ctx.document.hidden=false;visibility();assert.equal(queue.size,1);
