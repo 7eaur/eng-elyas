@@ -1,3 +1,4 @@
+import { doorScrollWork } from './section-motion-model.mjs';
 try{if(localStorage.getItem('elyas-mode')==='dark'){document.documentElement.dataset.mode='dark';document.querySelector('meta[name=theme-color]')}}catch(e){}
 
 /* modest devices get the same site with the heaviest per-frame effects eased off */
@@ -1096,12 +1097,15 @@ const toggleMode = () => setMode(getMode() === 'dark' ? 'light' : 'dark');
   const mGo = top => window.__snapTo(top);
   function mFromScroll(){
     if (!MOB.matches || busy) return;
-    mApply();
+    const bounds = sec.getBoundingClientRect();
+    const work = doorScrollWork(bounds.top, bounds.bottom, innerHeight, mCur, mForce);
+    if (work.render) mApply();
     clearTimeout(mSettle);
+    if (!work.snap) return;
     mSettle = setTimeout(function settle(){
-      if (window.__touching){ mSettle = setTimeout(settle, 120); return; }
       if (busy || mForce >= 0 || performance.now() < swipeLock) return;
       const r = sec.getBoundingClientRect(); if (r.top > 0 || r.bottom < innerHeight) return;   // only while the wall is pinned
+      if (window.__touching){ mSettle = setTimeout(settle, 120); return; }
       const want = mobY(Math.round(mProgress() * 3));
       if (Math.abs(pageYOffset - want) > 2) mGo(want);
     }, 220);

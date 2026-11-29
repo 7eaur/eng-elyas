@@ -1,4 +1,4 @@
-import { clamp01 as clamp, workflowProgress, followPosition, layoutChanged } from './section-motion-model.mjs';
+import { clamp01 as clamp, workflowProgress, followPosition, layoutChanged, sectionVisible, needsSectionFrame } from './section-motion-model.mjs';
 const profile = document.querySelector('.profile'), process = document.querySelector('.process');
 const reel = profile.querySelector('.profile-reel'), stage = profile.querySelector('.profile-stage');
 const pages = [...profile.querySelectorAll('.profile-card')], pageButtons = [...profile.querySelectorAll('[data-profile-jump]')];
@@ -70,7 +70,7 @@ function layout(force = false) {
 function render(time) {
   raf = 0;
   const y = scrollY, dt = lastTime ? Math.min(48, time - lastTime) : 16.67; lastTime = time;
-  const profileVisible = y + viewHeight > geometry.reelTop && y + nav < geometry.reelTop + geometry.reelHeight;
+  const profileVisible = sectionVisible(y, viewHeight, nav, geometry.reelTop, geometry.reelHeight);
   if (profileMotion && profileVisible) {
     const p = clamp((y + nav + 16 - geometry.reelTop) / profileTravel);
     if (!Number.isFinite(lastProfileP) || Math.abs(p - lastProfileP) > .00002) {
@@ -90,7 +90,7 @@ function render(time) {
       });
     }
   }
-  const visible = y + viewHeight > geometry.workTop && y + nav < geometry.workTop + geometry.workHeight;
+  const visible = sectionVisible(y, viewHeight, nav, geometry.workTop, geometry.workHeight);
   if (!workMotion || !visible) { workX = previousX = NaN; return; }
   const p = workflowProgress(y, geometry.workTop, nav, workTravel), target = p * distance;
   workX = followPosition(workX, target, dt, phone.matches ? 45 : 32);
@@ -123,7 +123,11 @@ process.querySelector('.work-line').addEventListener('keydown', e => {
   if (!workMotion || e.target !== e.currentTarget || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
   e.preventDefault(); workGo(e.key === 'ArrowLeft' ? 1 : -1);
 });
-addEventListener('scroll', schedule, { passive: true });
+// Skip animation callbacks when neither scene is visible. One final frame
+// clears workflow state on exit, so re-entry starts at the correct position.
+addEventListener('scroll', () => {
+  if (needsSectionFrame(scrollY, viewHeight, nav, geometry, profileMotion, workMotion, Number.isFinite(workX))) schedule();
+}, { passive: true });
 addEventListener('resize', () => queueLayout(), { passive: true });
 reduced.addEventListener('change', () => queueLayout(true)); phone.addEventListener('change', () => queueLayout(true));
 document.fonts?.ready.then(() => queueLayout(true));

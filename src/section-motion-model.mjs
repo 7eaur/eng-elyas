@@ -10,3 +10,18 @@ export function followPosition(current, target, milliseconds, tau = 45) {
 export function layoutChanged(previous, next) {
   return !previous || ['width','height','nav','head','foot'].some(key => Math.abs(previous[key] - next[key]) > 1);
 }
+
+// Same visibility boundaries as the render loop; no DOM reads are needed.
+export function sectionVisible(y, height, nav, top, extent) {
+  return y + height > top && y + nav < top + extent;
+}
+export function needsSectionFrame(y, height, nav, geometry, profileMotion, workMotion, workWasActive) {
+  return workWasActive || (profileMotion && sectionVisible(y, height, nav, geometry.reelTop, geometry.reelHeight)) ||
+    (workMotion && sectionVisible(y, height, nav, geometry.workTop, geometry.workHeight));
+}
+// The mobile door track rests at its two endpoints outside the pinned area.
+export function doorScrollWork(top, bottom, viewportHeight, current, forced) {
+  const pinned = top <= 0 && bottom >= viewportHeight;
+  const resting = forced < 0 && ((top > 0 && current === 0) || (bottom < viewportHeight && current === 3));
+  return { render: !resting, snap: pinned };
+}
