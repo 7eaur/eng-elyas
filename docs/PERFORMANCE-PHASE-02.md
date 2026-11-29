@@ -13,3 +13,9 @@ Baseline production: 1a096023. Preview only until visual and functional QA. Four
 - Gate About/Workflow scroll callbacks by their existing cached visibility boundaries; allow the final exit frame to reset workflow state. Existing transforms, thresholds, timing, mobile/desktop easing and layout are unchanged.
 - Stop scheduling door snap timers outside the pinned mobile door section and skip redundant endpoint animation frames. Keep the same easing, distance, swipe rules, door transitions and preload strategy. Added pure regression tests for offscreen scheduling and endpoint behavior.
 - All changes remain in preview; physical-device smoothness and before/after Core Web Vitals require browser verification.
+
+## Overlay lifecycle and audit pass
+
+- Duplicate open/close events no longer create extra scroll locks; closing before the entrance RAF cannot reopen a dialog. Modal viewport and focus handling are preserved, and delayed form reset cannot overwrite a freshly reopened form. Lenis initialization respects actual lock count. Personal card loader timers are cancelled on close and stale async callbacks cannot mutate a later opening.
+- Added VM regression tests for duplicate open/close and immediate close during entrance. Existing visual transitions and durations are unchanged.
+- CrUX field measurement blocked: GSC Wizard has no CrUX API key. Direct browser network access is unavailable in this session. A one-time preview npm audit report identifies affected dependencies; do not apply forced updates without review. No production promotion until QA.

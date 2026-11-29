@@ -182,8 +182,11 @@ tickClock(); setInterval(tickClock, 1000);
 /* ---------- overlays ---------- */
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 function openLayer(el, onKey){
+  if (!el.hidden) return false;
   el.hidden = false; stopScroll();
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!el.hidden && !el.classList.contains('closing')) el.classList.add('open');
+  }));
   el._key = e => {
     if (e.key === 'Escape'){ onKey(); return; }
     // keep Tab inside the open layer: without this the keyboard walks onto the page behind it
@@ -196,9 +199,10 @@ function openLayer(el, onKey){
     else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
   };
   addEventListener('keydown', el._key);
+  return true;
 }
 function closeLayer(el, after){
-  if (el.hidden) return;
+  if (el.hidden || el.classList.contains('closing')) return;
   el.classList.remove('open'); el.classList.add('closing');
   removeEventListener('keydown', el._key);
   setTimeout(() => { el.hidden = true; el.classList.remove('closing'); startScroll(); after?.(); }, 460);
@@ -208,7 +212,7 @@ const NAV = [["الرئيسية",'home'],["تطوير المواقع",0],["تط�
 const navm = $('#navm');
 $('#navList').innerHTML = NAV.map(([l, id], i) =>
   `<li><button class="navm__item" style="--d:${i * 45 + 80}ms" data-i="${i}"><small>0${i + 1}</small><span>${l}</span></button></li>`).join('');
-const openNav = () => { openLayer(navm, closeNav); setTimeout(() => $('#navClose').focus(), 60); };
+const openNav = () => { if (openLayer(navm, closeNav)) setTimeout(() => { if (!navm.hidden && !navm.classList.contains('closing')) $('#navClose').focus(); }, 60); };
 const closeNav = (after) => closeLayer(navm, typeof after === 'function' ? after : () => $('#menuBtn').focus());
 $('#menuBtn').addEventListener('click', openNav);
 $('#navClose').addEventListener('click', closeNav);
@@ -222,7 +226,11 @@ $('#navStart').addEventListener('click', () => closeNav(() => openModal()));
 const CONTACT_EMAIL = '';   // where project requests go (assembled here so address-harvesting bots don't find it in the page)
 document.querySelectorAll('[data-mail]').forEach(a => { a.href = 'mailto:' + CONTACT_EMAIL; a.textContent = CONTACT_EMAIL; });
 const modal = $('#modal'), form = $('#reqForm');
-let lastFocus = null;
+let lastFocus = null, modalReset = 0;
+function resetModal(){
+  clearTimeout(modalReset); modalReset = 0;
+  form.reset(); setCur(CUR0); qzGo(1); $('#mForm').hidden = false; $('#mSuccess').hidden = true; $('#mStop').hidden = true;
+}
 function syncModalViewport(){
   const view = window.visualViewport;
   modal.style.setProperty('--modal-viewport-height', `${view?.height ?? innerHeight}px`);
@@ -230,7 +238,12 @@ function syncModalViewport(){
 }
 window.visualViewport?.addEventListener('resize', () => { if (!modal.hidden) syncModalViewport(); });
 window.visualViewport?.addEventListener('scroll', () => { if (!modal.hidden) syncModalViewport(); });
-function openModal(){ syncModalViewport(); lastFocus = document.activeElement; openLayer(modal, closeModal); setTimeout(() => qzFocus(), 120); }
+function openModal(){
+  if (!modal.hidden) return;
+  if (modalReset) resetModal();
+  syncModalViewport(); lastFocus = document.activeElement;
+  if (openLayer(modal, closeModal)) setTimeout(() => { if (!modal.hidden && !modal.classList.contains('closing')) qzFocus(); }, 120);
+}
 let lastInput = 'mouse';
 addEventListener('pointerdown', () => { lastInput = 'mouse'; }, true);
 addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ' || e.key.startsWith('Arrow')) lastInput = 'key'; }, true);
@@ -238,7 +251,7 @@ function closeModal(){
   closeLayer(modal, () => {
     // give focus back only to keyboard users, so a mouse click doesn't leave the nav item looking hovered
     if (lastInput === 'key') lastFocus?.focus?.({ preventScroll:true }); else document.activeElement?.blur?.();
-    setTimeout(() => { form.reset(); setCur(CUR0); qzGo(1); $('#mForm').hidden = false; $('#mSuccess').hidden = true; $('#mStop').hidden = true; }, 300);
+    modalReset = setTimeout(resetModal, 300);
   });
 }
 modal.addEventListener('click', closeModal);
@@ -1370,6 +1383,7 @@ if (['#works', '#about', '#process', '#journey', '#contact'].includes(location.h
   // the ThreeUI card is the card, on every device. It may take a moment to load, and it is allowed to.
   // The layered CSS card below is kept for one case only: a browser with no WebGL at all, or an engine that fails outright.
   let frame = null, back = null, timer = 0, isOpen = false, useLite = true, liteReady = null, openT = 0, handing = false;
+  let cardCycle = 0, creepTimer = 0;
   const progress = p => { ld.style.setProperty('--p', p); pct.textContent = Math.round(p * 100) + '%'; };
   // the light card's faces, decoded before it is shown so it never appears half-drawn
   // the faces are marked lazy so their weight never lands on a visit that gets the 3D card;
@@ -1382,26 +1396,30 @@ if (['#works', '#about', '#process', '#journey', '#contact'].includes(location.h
     if (!isOpen) return;
     useLite = true; clearTimeout(timer);
     lite.hidden = false; lite.classList.remove('in');
-    let creep = .1; const cr = setInterval(() => { creep = Math.min(.92, creep + (1 - creep) * .18); if (!ld.classList.contains('gone')) progress(creep); }, 140);
+    const cycle = cardCycle;
+    let creep = .1; clearInterval(creepTimer);
+    const cr = creepTimer = setInterval(() => { creep = Math.min(.92, creep + (1 - creep) * .18); if (!ld.classList.contains('gone')) progress(creep); }, 140);
     decodeLite().then(() => {
-      clearInterval(cr); if (!isOpen) return;
+      clearInterval(cr); if (creepTimer === cr) creepTimer = 0;
+      if (!isOpen || cycle !== cardCycle) return;
       progress(1);
       setTimeout(() => {
-        if (!isOpen) return;
+        if (!isOpen || cycle !== cardCycle) return;
         lite.classList.add('in'); ld.classList.add('out');
         hc.classList.remove('flip', 'live'); skillIndex = 0; syncCard(); spin(true);
-        setTimeout(() => { if (frame){ frame.remove(); frame = null; } }, 520);   // the 3D card leaves only once the light one covers it
-        setTimeout(() => hc.focus({ preventScroll: true }), 360);
+        setTimeout(() => { if (cycle === cardCycle && frame){ frame.remove(); frame = null; } }, 520);   // the 3D card leaves only once the light one covers it
+        setTimeout(() => { if (isOpen && cycle === cardCycle) hc.focus({ preventScroll: true }); }, 360);
       }, Math.max(300, 950 - (performance.now() - openT)));   // the outline finishes drawing before the card replaces it
     });
   }
   function show(){
-    if (isOpen) return; isOpen = true; openT = performance.now(); handing = false;
+    if (isOpen || !layer.hidden) return;
+    isOpen = true; cardCycle++; openT = performance.now(); handing = false;
     back = document.activeElement;
     layer.hidden = false; stopScroll();
     ld.classList.remove('out', 'gone'); progress(0); lite.hidden = true; lite.classList.remove('in');
     (function(){var d=-(Date.now()%2400)+'ms';document.querySelectorAll('.cl__shine').forEach(function(e){e.style.animationDelay=d;});})();
-    requestAnimationFrame(() => layer.classList.add('on'));
+    requestAnimationFrame(() => { if (isOpen) layer.classList.add('on'); });
     if (useLite){ showLite(); return; }
     frame = document.createElement('iframe');
     frame.title = "بطاقة إلياس الشعيبي";
@@ -1414,8 +1432,9 @@ if (['#works', '#about', '#process', '#journey', '#contact'].includes(location.h
     timer = setTimeout(showLite, window.__ONEFILE ? 15000 : 45000);
   }
   function hide(){
-    if (!isOpen) return; isOpen = false;
-    clearTimeout(timer); spin(false); held = false; tx = ty = 0;
+    if (!isOpen) return; isOpen = false; cardCycle++;
+    clearTimeout(timer); clearInterval(creepTimer); creepTimer = 0;
+    spin(false); held = false; tx = ty = 0;
     layer.classList.remove('on');
     const f = frame; frame = null;
     setTimeout(() => { f && f.remove(); lite.hidden = true; lite.classList.remove('in'); layer.hidden = true; }, 360);   // unmounted: nothing keeps rendering
@@ -1523,7 +1542,7 @@ try {
   if (matchMedia('(hover: none), (pointer: coarse)').matches || root.classList.contains('lite')) throw 0;   // phones and modest devices keep native momentum scrolling
   const { default: Lenis } = await import('lenis');
   lenis = new Lenis({ smoothWheel: true }); window.__lenis = lenis;
-  if (!scrollEnabled) lenis.stop();
+  if (locks > 0) lenis.stop();
   const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
 } catch (err) { /* native scrolling as fallback */ }
