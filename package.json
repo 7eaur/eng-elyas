@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/preview-audit.mjs && npm test && vite build",
+    "build": "npm test && vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs"
   },

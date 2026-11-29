@@ -1,3 +1,0 @@
-import { spawnSync } from 'node:child_process';
-const r=spawnSync('npm',['audit','--json'],{encoding:'utf8',timeout:30000,maxBuffer:4*1024*1024});
-try {const a=JSON.parse(r.stdout);if(a.error)console.log('DEPENDENCY_AUDIT_ERROR '+JSON.stringify(a.error));else console.log('DEPENDENCY_AUDIT_SUMMARY '+JSON.stringify({metadata:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})}))}));} catch {console.log('DEPENDENCY_AUDIT_ERROR unavailable or invalid registry response');}

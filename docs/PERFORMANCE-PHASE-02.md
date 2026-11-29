@@ -19,3 +19,7 @@ Baseline production: 1a096023. Preview only until visual and functional QA. Four
 - Duplicate open/close events no longer create extra scroll locks; closing before the entrance RAF cannot reopen a dialog. Modal viewport and focus handling are preserved, and delayed form reset cannot overwrite a freshly reopened form. Lenis initialization respects actual lock count. Personal card loader timers are cancelled on close and stale async callbacks cannot mutate a later opening.
 - Added VM regression tests for duplicate open/close and immediate close during entrance. Existing visual transitions and durations are unchanged.
 - CrUX field measurement blocked: GSC Wizard has no CrUX API key. Direct browser network access is unavailable in this session. A one-time preview npm audit report identifies affected dependencies; do not apply forced updates without review. No production promotion until QA.
+
+### Audit report / release gate
+
+Preview build 4ccd422: 23 tests passed, 0 failed, Vite build passed. npm audit reported 6 vulnerabilities (5 high, 1 moderate), including baseline-browser-mapping, browserslist, nanoid, postcss and source-map-js. These are dependency advisories, not evidence of exploitation; the site is static and no runtime exposure is established. The audit output was truncated before the last package. Do not use npm audit fix --force. Remove the temporary audit hook from normal builds; dependency resolution and browser QA remain separate gates.
