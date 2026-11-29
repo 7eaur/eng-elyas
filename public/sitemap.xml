@@ -25,4 +25,5 @@
     <image:image><image:loc>https://engelyas.com/assets/works/mikrotik.webp</image:loc></image:image>
     <image:image><image:loc>https://engelyas.com/assets/works/wasl-freelance.webp</image:loc></image:image>
   </url>
+  <url><loc>https://engelyas.com/en/</loc><image:image><image:loc>https://engelyas.com/assets/elyas-color.webp</image:loc></image:image></url>
 </urlset>
